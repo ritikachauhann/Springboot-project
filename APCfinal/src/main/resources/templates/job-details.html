@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="hi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${job.title} + ' - Job Portal'"></title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h1>Job Portal</h1>
+            <div class="nav-right">
+                <span th:text="'Welcome, ' + ${user.fullName}"></span>
+                <a th:href="@{/employee/dashboard}" class="btn btn-secondary">Dashboard</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="job-details">
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            
+            <div class="job-header">
+                <h2 th:text="${job.title}"></h2>
+                <p class="company" th:text="${job.company}"></p>
+            </div>
+            
+            <div class="job-info">
+                <div class="info-item">
+                    <strong>Location:</strong> <span th:text="${job.location}"></span>
+                </div>
+                <div class="info-item">
+                    <strong>Salary:</strong> <span th:text="'₹' + ${job.salary}"></span>
+                </div>
+                <div class="info-item">
+                    <strong>Job Type:</strong> <span th:text="${job.jobType}"></span>
+                </div>
+                <div class="info-item">
+                    <strong>Posted By:</strong> <span th:text="${job.employer.fullName}"></span>
+                </div>
+                <div class="info-item">
+                    <strong>Posted Date:</strong> <span th:text="${#temporals.format(job.createdAt, 'dd-MM-yyyy')}"></span>
+                </div>
+            </div>
+            
+            <div class="job-description">
+                <h3>Job Description</h3>
+                <p th:text="${job.description}"></p>
+            </div>
+            
+            <div class="apply-section" th:if="!${alreadyApplied}">
+                <h3>Apply for this Job</h3>
+                <form th:action="@{'/employee/apply/' + ${job.id}}" method="post">
+                    <div class="form-group">
+                        <label for="coverLetter">Cover Letter (Optional):</label>
+                        <textarea id="coverLetter" name="coverLetter" rows="5" 
+                                  placeholder="Tell us about yourself and explain why you are suitable for this job..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large">Apply Now</button>
+                </form>
+            </div>
+            
+            <div class="already-applied" th:if="${alreadyApplied}">
+                <div class="alert alert-info">
+                    "You have already applied for this job. Check the status of your applications on the dashboard."
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

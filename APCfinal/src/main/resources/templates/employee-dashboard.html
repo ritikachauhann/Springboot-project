@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard - Job Portal</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h1>Job Portal</h1>
+            <div class="nav-right">
+                <span th:text="'Welcome, ' + ${user.fullName}"></span>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard">
+            <h2>Employee Dashboard</h2>
+            
+            <!-- Search Jobs -->
+            <div class="search-section">
+                <form th:action="@{/employee/dashboard}" method="get" class="search-form">
+                    <input type="text" name="search" th:value="${search}" placeholder=" Search for Job title or company name ..">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a th:href="@{/employee/dashboard}" class="btn btn-secondary">Clear</a>
+                </form>
+            </div>
+
+            <!-- Available Jobs -->
+            <div class="jobs-section">
+                <h3>Available Jobs</h3>
+                <div class="jobs-grid">
+                    <div th:each="job : ${jobs}" class="job-card">
+                        <h4 th:text="${job.title}"></h4>
+                        <p class="company" th:text="${job.company}"></p>
+                        <p class="location" th:text="${job.location}"></p>
+                        <p class="salary" th:text="'₹' + ${job.salary}"></p>
+                        <p class="job-type" th:text="${job.jobType}"></p>
+                        <a th:href="@{'/employee/job/' + ${job.id}}" class="btn btn-primary">View Details</a>
+                    </div>
+                </div>
+                
+                <div th:if="${#lists.isEmpty(jobs)}" class="no-jobs">
+                    <p>No job is available </p>
+                </div>
+            </div>
+
+            <!-- My Applications -->
+            <div class="applications-section">
+                <h3>My Applications</h3>
+                <div class="applications-list">
+                    <div th:each="myApp : ${myApplications}" class="application-card">
+                        <h4 th:text="${myApp.job.title}"></h4>
+                        <p th:text="${myApp.job.company}"></p>
+                        <p class="status" th:text="'Status: ' + ${myApp.status}" 
+                           th:classappend="${myApp.status.name() == 'ACCEPTED'} ? 'status-accepted' : 
+                                         (${myApp.status.name() == 'REJECTED'} ? 'status-rejected' : 'status-pending')"></p>
+                        <p class="applied-date" th:text="'Applied on: ' + ${#temporals.format(myApp.appliedAt, 'dd-MM-yyyy')}"></p>
+                        
+                        <!-- Show different messages based on status -->
+                        <div th:if="${myApp.status.name() == 'ACCEPTED'}" class="status-message success-message">
+                            🎉 Congratulations! Your application has been accepted.
+                        </div>
+                        <div th:if="${myApp.status.name() == 'REJECTED'}" class="status-message reject-message">
+                            😔 Unfortunately, Your application has been rejected.
+                        </div>
+                        <div th:if="${myApp.status.name() == 'PENDING'}" class="status-message pending-message">
+                            ⏳ Your application review is pending. Please wait!
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${#lists.isEmpty(myApplications)}" class="no-applications">
+                    <p>You have not applied for any jobs yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .status-message {
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .reject-message {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .pending-message {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</body>
+</html>

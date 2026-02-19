@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="hi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employer Dashboard - Job Portal</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h1>Job Portal</h1>
+            <div class="nav-right">
+                <span th:text="'Welcome, ' + ${user.fullName}"></span>
+                <a th:href="@{/employer/post-job}" class="btn btn-primary">Post New Job</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard">
+            <h2>Employer Dashboard</h2>
+            
+            <!-- My Jobs -->
+            <div class="jobs-section">
+                <h3>My Posted Jobs</h3>
+                <div class="jobs-grid">
+                    <div th:each="job : ${myJobs}" class="job-card employer-job">
+                        <h4 th:text="${job.title}"></h4>
+                        <p class="company" th:text="${job.company}"></p>
+                        <p class="location" th:text="${job.location}"></p>
+                        <p class="salary" th:text="'₹' + ${job.salary}"></p>
+                        <p class="job-type" th:text="${job.jobType}"></p>
+                        <p class="posted-date" th:text="'Posted: ' + ${#temporals.format(job.createdAt, 'dd-MM-yyyy')}"></p>
+                    </div>
+                </div>
+                
+                <div th:if="${#lists.isEmpty(myJobs)}" class="no-jobs">
+                    <p>आपने अभी तक कोई job post नहीं की है। <a th:href="@{/employer/post-job}">पहली job post करें</a></p>
+                </div>
+            </div>
+
+            <!-- Applications Received -->
+            <div class="applications-section">
+                <h3>Applications Received</h3>
+                <div class="applications-list">
+                    <div th:each="jobApp : ${applications}" class="application-card employer-application">
+                        <div class="application-header">
+                            <h4 th:text="${jobApp.job.title}"></h4>
+                            <span class="status" th:text="${jobApp.status}" 
+                                  th:classappend="${jobApp.status.name() == 'ACCEPTED'} ? 'status-accepted' : 
+                                                (${jobApp.status.name() == 'REJECTED'} ? 'status-rejected' : 'status-pending')"></span>
+                        </div>
+                        <p><strong>Applicant:</strong> <span th:text="${jobApp.applicant.fullName}"></span></p>
+                        <p><strong>Email:</strong> <span th:text="${jobApp.applicant.email}"></span></p>
+                        <p><strong>Applied Date:</strong> <span th:text="${#temporals.format(jobApp.appliedAt, 'dd-MM-yyyy')}"></span></p>
+                        
+                        <div class="cover-letter" th:if="${jobApp.coverLetter}">
+                            <strong>Cover Letter:</strong>
+                            <p th:text="${jobApp.coverLetter}"></p>
+                        </div>
+                        
+                        <div class="application-actions" th:if="${jobApp.status.name() == 'PENDING'}">
+                            <form th:action="@{'/employer/application/' + ${jobApp.id} + '/accept'}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-success">Accept</button>
+                            </form>
+                            <form th:action="@{'/employer/application/' + ${jobApp.id} + '/reject'}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-danger">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div th:if="${#lists.isEmpty(applications)}" class="no-applications">
+                    <p>अभी तक कोई applications नहीं आए हैं।</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

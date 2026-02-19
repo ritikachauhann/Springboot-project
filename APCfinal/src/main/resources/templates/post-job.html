@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Job - Job Portal</title>
+    <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <h1>Job Portal</h1>
+            <div class="nav-right">
+                <a th:href="@{/employer/dashboard}" class="btn btn-secondary">Dashboard</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-container">
+            <h2>Post New Job</h2>
+            
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            
+            <form th:action="@{/employer/post-job}" th:object="${job}" method="post">
+                <div class="form-group">
+                    <label for="title">Job Title:</label>
+                    <input type="text" id="title" th:field="*{title}" required 
+                           placeholder="e.g., Software Developer, Marketing Manager">
+                </div>
+                
+                <div class="form-group">
+                    <label for="company">Company Name:</label>
+                    <input type="text" id="company" th:field="*{company}" required 
+                           placeholder="Your company name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="location">Location:</label>
+                    <input type="text" id="location" th:field="*{location}" required 
+                           placeholder="e.g., Delhi, Mumbai, Remote">
+                </div>
+                
+                <div class="form-group">
+                    <label for="salary">Salary:</label>
+                    <input type="text" id="salary" th:field="*{salary}" required 
+                           placeholder="e.g., 50,000 - 80,000 per month">
+                </div>
+                
+                <div class="form-group">
+                    <label for="jobType">Job Type:</label>
+                    <select id="jobType" th:field="*{jobType}" required>
+                        <option value="">Select Job Type</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Internship">Internship</option>
+                        <option value="Remote">Remote</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Job Description:</label>
+                    <textarea id="description" th:field="*{description}" rows="6" required
+                              placeholder="Job details, requirements, responsibilities etc..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-large">Post Job</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
